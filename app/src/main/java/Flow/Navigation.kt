@@ -3,6 +3,7 @@ package Flow
 import UI.FirstScreen
 import UI.LoginScreen
 import UI.SignupScreen
+import UI.StudyScreen
 import ViewModels.AuthViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,7 +66,10 @@ fun Navigation(
         }
         composable(Screen.FirstScreen.route)
         {
-            FirstScreen()
+            FirstScreen(navcontroller ,authViewModel)
+        }
+        composable(Screen.StudyScreen.route) {
+            StudyScreen()
         }
 
     }

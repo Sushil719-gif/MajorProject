@@ -103,7 +103,7 @@ open class AuthViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     // Logs out the current user
-    open fun logout() {
+   fun logout() {
         userRepository.logout()
         _isUserLoggedIn.value = false
     }
