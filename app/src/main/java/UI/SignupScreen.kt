@@ -13,8 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -34,9 +32,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.major.R
-
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,33 +44,14 @@ fun SignupScreen(
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var pinCode by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
-    var city by remember { mutableStateOf("") }
-    var statusstate by remember { mutableStateOf("") }
-
-    var district by remember { mutableStateOf("") }
-    var state by remember { mutableStateOf("") }
-    var credits by remember { mutableStateOf("0") }
+    var passwordError by remember { mutableStateOf("") }
     val isLoading by authViewModel.isLoading.observeAsState(initial = false)
-
-    var expandedRole by remember { mutableStateOf(false) }
-    var selectedRole by remember { mutableStateOf("") }
-    val roleOptions = listOf("Citizen", "Municipal Corporation", "NGO")
-
     val authResult by authViewModel.authResult.observeAsState()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
-    // For PIN code loading state
-    var isLoadingPinData by remember { mutableStateOf(false) }
-    var pinCodeError by remember { mutableStateOf("") }
-    val coroutineScope = rememberCoroutineScope()
-    var pinCodeLookupJob: Job? = null
-
-    // Dark background color to match login screen
-    val backgroundColor = Color(0xFF333333)
     val buttonColor = Color(0xFF4CAF50) // Green button
+    val backgroundColor = Color(0xFF333333) // Dark background
 
     Box(
         modifier = Modifier
@@ -91,7 +68,6 @@ fun SignupScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                // Simple bicycle icon or animation would go here
                 Text(
                     "Sign Up",
                     fontSize = 36.sp,
@@ -99,6 +75,7 @@ fun SignupScreen(
                     color = Color.White,
                     modifier = Modifier.padding(bottom = 30.dp)
                 )
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Full Name Field
@@ -118,6 +95,7 @@ fun SignupScreen(
                         containerColor = Color(0xFF444444)
                     )
                 )
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Email Field
@@ -138,12 +116,27 @@ fun SignupScreen(
                     ),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
+
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Password Field
+                // Password Field with Validation
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        // Reset error
+                        passwordError = ""
+
+                        // Validation
+                        passwordError = when {
+                            it.length < 6 -> "Password must be at least 6 characters"
+                            !it.any { c -> c.isUpperCase() } -> "Password must contain at least 1 uppercase letter"
+                            !it.any { c -> c.isLowerCase() } -> "Password must contain at least 1 lowercase letter"
+                            !it.any { c -> c.isDigit() } -> "Password must contain at least 1 number"
+                            !it.any { c -> "!@#\$%^&*()_+-=".contains(c) } -> "Password must contain at least 1 special character"
+                            else -> ""
+                        }
+                    },
                     placeholder = { Text("Password") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Password Icon", tint = Color.White) },
                     visualTransformation = PasswordVisualTransformation(),
@@ -159,24 +152,28 @@ fun SignupScreen(
                         containerColor = Color(0xFF444444)
                     )
                 )
+
+                if (passwordError.isNotEmpty()) {
+                    Text(
+                        text = passwordError,
+                        color = Color.Red,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
 
-
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-
-
+                // Sign Up Button
                 Button(
                     onClick = {
                         focusManager.clearFocus()
-
-                        authViewModel.signUp(
-                            email, password, fullName
-                        )
-                        email=""
-                        password=""
-                        fullName=""
+                        if (passwordError.isEmpty()) {
+                            authViewModel.signUp(email, password, fullName)
+                            email = ""
+                            password = ""
+                            fullName = ""
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -201,7 +198,7 @@ fun SignupScreen(
                     }
                     Text(
                         text = when (result) {
-                            is Result.Success -> "Registration successful"
+                            is Result.Success -> "Registration successful! You can go back to login."
                             is Result.Error -> "Registration failed: ${result.message}"
                             else -> "Loading..."
                         },
@@ -210,7 +207,6 @@ fun SignupScreen(
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
-
 
                 Text(
                     "Already have an account? Sign in",
@@ -229,13 +225,13 @@ fun SignupScreen(
                 )
             }
         }
+
+        // Loading Animation
         if (isLoading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF4CAF50)
-
-                    ),
+                    .background(Color(0x88000000)),
                 contentAlignment = Alignment.Center
             ) {
                 val loadingComposition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.loading))
