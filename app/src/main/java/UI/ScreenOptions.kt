@@ -87,7 +87,7 @@ fun OptionScreen(
 
             // Dyslexia Button
             Button(
-                onClick = { navController.navigate(Screen.DyslexiaScreen.route) },
+                onClick = { navController.navigate(Screen.SecondScreen.route) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)

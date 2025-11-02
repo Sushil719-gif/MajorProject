@@ -7,6 +7,7 @@ import UI.StudyScreen
 import UI.OptionScreen
 import UI.DyslexiaScreen   // ✅ import the new Composable screen
 import UI.QuizScreen
+import UI.SecondScreen
 import ViewModels.AuthViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -82,6 +83,9 @@ fun Navigation(
         composable(Screen.QuizScreen.route) {
             QuizScreen()
         }
+        composable(Screen.SecondScreen.route)
+        {
+            SecondScreen(navcontroller, authViewModel) }
 
     }
 }
